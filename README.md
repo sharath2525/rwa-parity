@@ -24,7 +24,7 @@ Open `http://127.0.0.1:3000`. The key stays server-side. Demo is explicitly illu
 
 ## Product workflow
 
-1. **Explore:** Browse a paginated CMC catalog, filter, search, and scan loaded assets. Rows with missing provider identity are marked unavailable for investigation.
+1. **Explore:** Browse a paginated CMC catalog, filter, search, and scan loaded assets. Research leads rank observed issuer-volume concentration only where wrapper volume coverage is sufficient. Rows with missing provider identity are marked unavailable for investigation.
 2. **Investigate:** Read wrapper prices, reviewed units, timestamp scope, exclusions, a qualified spread, issuer volume concentration, and five visible evidence gates. Threshold changes recalculate the same captured observation without another API call.
 3. **History and changes:** Read retained v2 quote captures. Threshold crossings, evidence loss/restoration, issuer-share movement, and rolling median/MAD anomalies use prior comparable samples. Gaps over one hour do not fabricate crossings.
 4. **Evidence lab:** Evaluate one selected numeric claim against the displayed observation. Export a JSON passport containing the analysis and raw source responses, or a Markdown research brief. Verify the JSON's canonical SHA-256 hashes with `npm run verify-receipt -- path/to/passport.json` or the in-app file picker. Hashes detect changes; they are not CMC signatures.
