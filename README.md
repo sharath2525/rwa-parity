@@ -6,7 +6,7 @@ The live Gold example makes the problem tangible. CMC groups tokens quoting abou
 
 ![Live Gold passport showing the qualified spread and evidence coverage](docs/live-gold.png)
 
-[View the captured live API trace](docs/live-trace.png) · [Read the dated response excerpt](docs/API_EVIDENCE.md)
+[View the captured live API trace](docs/live-trace.png) · [See an observation replay](docs/replay-gold.png) · [Read the dated response excerpt](docs/API_EVIDENCE.md)
 
 ## Run
 
@@ -26,7 +26,7 @@ Open `http://127.0.0.1:3000`. The key stays server-side. Demo is explicitly illu
 
 1. **Explore:** Browse a paginated CMC catalog, filter, search, and scan loaded assets. Research leads rank observed issuer-volume concentration only where wrapper volume coverage is sufficient. Rows with missing provider identity are marked unavailable for investigation.
 2. **Investigate:** Read wrapper prices, reviewed units, timestamp scope, exclusions, a qualified spread, issuer volume concentration, and five visible evidence gates. Threshold changes recalculate the same captured observation without another API call.
-3. **History and changes:** Read retained v2 quote captures. Threshold crossings, evidence loss/restoration, issuer-share movement, and rolling median/MAD anomalies use prior comparable samples. Gaps over one hour do not fabricate crossings.
+3. **History and changes:** Read retained v2 quote captures. Replay compares a selected capture with its preceding distinct observation under the same rule. Threshold crossings, evidence loss/restoration, issuer-share movement, and rolling median/MAD anomalies use prior comparable samples. Gaps over one hour do not fabricate crossings.
 4. **Evidence lab:** Evaluate one selected numeric claim against the displayed observation. Export a JSON passport containing the analysis and raw source responses, or a Markdown research brief. Verify the JSON's canonical SHA-256 hashes with `npm run verify-receipt -- path/to/passport.json` or the in-app file picker. Hashes detect changes; they are not CMC signatures.
 5. **Monitor and compare:** Save a browser-local watchlist and up to three comparisons per source mode. Browser notifications, if enabled, require the page to be open and a fresh check to run. This is a research watchlist, not a holdings or P&L portfolio.
 6. **Issuer directory:** Inspect provider-reported issuer records. Venue evidence is optional and explicitly reports when the endpoint is unavailable on the configured plan.

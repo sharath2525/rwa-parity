@@ -8,6 +8,7 @@ const {makeReceipt,verifyReceipt,verifyClaim,deriveEvents}=require('../lib/evide
 const {Store}=require('../lib/store');
 const {CmcGateway}=require('../lib/cmc');
 const {createApp}=require('../server');
+const {ParityService}=require('../lib/service');
 const now='2026-09-30T16:00:00.000Z';
 const gold=()=>({rwa_id:1,symbol:'GOLD',last_updated:now,tokens:[{crypto_id:4705,symbol:'PAXG',price:4000},{crypto_id:5176,symbol:'XAUt',price:4004},{crypto_id:20245,symbol:'CGO',price:130}]});
 function tmp(t){const dir=fs.mkdtempSync(path.join(os.tmpdir(),'parity-test-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}));return dir;}
@@ -43,6 +44,19 @@ test('duplicate observations do not duplicate crossings; long gaps are not cross
 test('capture storage is idempotent and survives restart',t=>{
  const directory=tmp(t),store=new Store(directory),raw=JSON.stringify({data:{rwa_assets:[gold()]}}),source={endpoint:'/quotes/latest',params:{rwa_id:1},retrieved_at:now,raw,response_sha256:hash(raw)};
  const id=store.capture(source);assert.equal(store.capture(source),id);assert.equal(new Store(directory).data.captures.length,1);
+});
+test('replay compares the prior distinct observation without a live request',async t=>{
+ const store=new Store(tmp(t));
+ for(const [at,price] of [['2026-09-30T15:45:00Z',4001],[now,4010]]){
+  const group=gold();group.last_updated=at;group.tokens[1].price=price;
+  const raw=JSON.stringify({data:{rwa_assets:[group]}});
+  store.capture({endpoint:'/v5/real-world-assets/quotes/latest',params:{rwa_id:1},retrieved_at:at,raw,response_sha256:hash(raw)});
+ }
+ const selectedId=store.data.captures[1].id,late=gold();late.last_updated='2026-09-30T15:50:00Z';
+ const lateRaw=JSON.stringify({data:{rwa_assets:[late]}});store.capture({endpoint:'/v5/real-world-assets/quotes/latest',params:{rwa_id:1},retrieved_at:'2026-09-30T16:05:00Z',raw:lateRaw,response_sha256:hash(lateRaw)});
+ const service=new ParityService({key:''},store),{analysis}=await service.analyze({mode:'replay',rwa_id:1,capture_id:selectedId});
+ assert.ok(analysis.replay_comparison);assert.ok(analysis.replay_comparison.spread_change_pp>0);assert.equal(service.getReceipt(analysis.receipt_id).payload.sources.length,2);
+ assert.equal(service.history({mode:'replay',rwa_id:1,capture_id:selectedId}).snapshots.length,2);
 });
 test('gateway shares concurrent requests and preserves cache source time',async()=>{
  let calls=0;const gateway=new CmcGateway({key:'test',delayMs:0,fetcher:async()=>{calls++;await new Promise(r=>setTimeout(r,5));return new Response(JSON.stringify({status:{error_code:'0'},data:{rwa_assets:[]}}));}});
