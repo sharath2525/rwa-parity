@@ -73,3 +73,4 @@ The current `render.yaml` defines a **free web preview only**. It does not make 
 These are observations from this build, with scope noted. They are not claims about every CMC plan or every asset.
 
 The [recovery plan](docs/RECOVERY_PLAN.md) and [implementation backlog](docs/IMPLEMENTATION_BACKLOG.md) record the audit and further engineering work. The [release checklist](docs/RELEASE.md) states what has and has not been published or submitted.
+The [unit review guide](docs/UNIT_REVIEW.md) lists the exact evidence needed to add more qualified live assets without guessing token ratios.
