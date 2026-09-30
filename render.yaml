@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: rwa-parity
+    runtime: node
+    plan: free
+    buildCommand: echo "Zero dependencies — nothing to install"
+    startCommand: node server.js
+    envVars:
+      - key: CMC_API_KEY
+        sync: false
+      - key: PORT
+        value: 10000
+      - key: HOST
+        value: 0.0.0.0
+      - key: NODE_ENV
+        value: production
+      - key: DISABLE_WORKER
+        value: 1
+      - key: CMC_DAILY_BUDGET
+        value: 250
+    healthCheckPath: /api/status

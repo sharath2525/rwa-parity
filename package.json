@@ -1,0 +1,19 @@
+{
+  "name": "rwa-parity",
+  "version": "2.0.0",
+  "private": true,
+  "description": "RWA Parity — CMC-linked Parity Passports for tokenized asset divergence, issuer concentration, and evidence.",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test test/*.test.js",
+    "verify-receipt": "node scripts/verify-receipt.js",
+    "audit-history": "node scripts/audit-history.js",
+    "release-check": "node scripts/release-check.js",
+    "check": "node --check server.js && node --check public/app.js && node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
