@@ -1,54 +1,477 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light" data-density="comfortable">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Investigate tokenized assets with unit-aware comparisons and reproducible CoinMarketCap evidence.">
-  <meta name="color-scheme" content="dark light"><title>RWA Parity — One asset. Every difference.</title>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"><script src="/app.js" defer></script>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="RWA Parity — CoinMarketCap-powered institutional terminal for tokenized Real World Assets, unit-aware spread analysis, DEX pool depth, and SHA-256 evidence.">
+  <meta name="color-scheme" content="light dark">
+  <title>RWA PARITY — Institutional RWA Intelligence Terminal</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to research workspace</a>
-  <aside class="sidebar">
-    <a class="brand" href="#explore" aria-label="RWA Parity home"><span class="brand-mark">≋</span><span>PARITY<span class="brand-sub">REAL-WORLD ASSET RESEARCH</span></span></a>
-    <span class="nav-label">WORKSPACE</span>
-    <nav aria-label="Main navigation">
-      <button data-view="explore" class="nav-item active" aria-current="page"><span aria-hidden="true">◈</span> Explore <kbd>01</kbd></button>
-      <button data-view="investigate" class="nav-item"><span aria-hidden="true">⌕</span> Investigate <kbd>02</kbd></button>
-      <button data-view="monitor" class="nav-item"><span aria-hidden="true">◎</span> Monitor <kbd id="watchCount">0</kbd></button>
-      <button data-view="compare" class="nav-item"><span aria-hidden="true">⇄</span> Compare <kbd id="compareCount">0</kbd></button>
-      <button data-view="issuers" class="nav-item"><span aria-hidden="true">▦</span> Issuers</button>
-    </nav>
-    <div class="sidebar-bottom"><div class="source-card"><span class="eyebrow">EVIDENCE, NOT ASSUMPTIONS</span><p>Every finding starts with an observation.</p><button class="text-button" data-action="methodology">How Parity works <span>↗</span></button></div>
-      <button class="nav-item" data-action="settings"><span aria-hidden="true">⚙</span> Preferences</button>
-      <button class="nav-item" data-view="system"><span aria-hidden="true">◉</span> Data & API usage</button>
-      <div class="powered">Built with <strong>CoinMarketCap</strong><br>Independent research tool · v2.0</div>
+  <a class="skip" href="#main">Skip to terminal workspace</a>
+
+  <!-- FIXED TOP TERMINAL CHROME (Ticker + Brand/Controls + Horizontal Navigation) -->
+  <header class="terminal-header">
+    <!-- Row 1: Live Macro & Top RWA Ticker Strip -->
+    <div class="ticker-bar" aria-live="polite">
+      <div class="ticker-label">
+        <span class="pulse-dot" id="tickerDot"></span>
+        <span id="tickerBadge">CMC FEED</span>
+      </div>
+      <div class="ticker-track" id="tickerContent">
+        <span class="ticker-item muted">Initializing CoinMarketCap RWA feed…</span>
+      </div>
     </div>
-  </aside>
-  <div class="shell">
-    <header class="topbar"><div class="breadcrumb">RESEARCH DESK <span>/</span> <strong id="viewLabel">Explore</strong></div><div class="top-actions">
-      <label class="source-select"><span class="dot" id="sourceDot"></span><span class="sr-only">Data source</span><select id="sourceSelect"><option value="demo">Demo · illustrative</option><option value="live">Live · CoinMarketCap</option><option value="replay">Replay · recorded</option></select></label>
-      <button class="icon-button" id="refreshBtn" title="Refresh data" aria-label="Refresh data">↻</button><button class="icon-button" data-action="settings" title="Preferences" aria-label="Preferences">☷</button>
-    </div></header>
-    <div id="sourceNotice" class="source-notice" role="status">Connecting to your research workspace…</div>
-    <main id="main" tabindex="-1"><div id="errorBanner" class="error-banner" role="alert" hidden></div>
-      <section id="view-explore" class="workspace">
-        <div class="page-heading"><div><div class="eyebrow"><span class="accent-line"></span> REAL-WORLD ASSETS, IN CONTEXT</div><h1>One asset.<br><span class="muted-heading">Every difference.</span></h1><p class="lede">Look beyond the ticker. Compare wrappers, understand<br class="desktop-only"> the evidence, and know what needs a closer look.</p></div><div class="hero-note"><span class="small-label">THE PARITY APPROACH</span><div class="flow"><span>Asset</span><i>→</i><span>Wrappers</span><i>→</i><span>Evidence</span></div><p>Same asset does not always mean the same unit.<br>We check the comparison before calling it a signal.</p><button class="text-button" data-action="gold">Investigate gold <span>↗</span></button></div></div>
-        <div class="stats-grid" id="catalogStats" aria-live="polite"></div>
-        <div class="catalog-layout"><div class="panel catalog-panel"><div class="panel-heading"><div><h2>Asset universe <span id="assetCount" class="count-tag">—</span></h2><p id="coverageText">Loading the available catalog</p></div><button class="button small" id="scanBtn">Scan loaded assets <span>↗</span></button></div>
-          <form id="searchForm" class="filters"><label class="search-field"><span aria-hidden="true">⌕</span><span class="sr-only">Search asset name or symbol</span><input id="searchInput" type="search" placeholder="Search name or symbol…" maxlength="80"><kbd>Ctrl K</kbd></label><button class="button small" type="submit">Search</button>
-            <label><span class="sr-only">Asset type</span><select id="typeFilter"><option value="">All types</option><option value="stock">Equities</option><option value="commodity">Commodities</option><option value="etf">ETFs</option><option value="government_security">Treasuries</option><option value="currency">Currencies</option><option value="real_estate">Real estate</option></select></label>
-            <label><span class="sr-only">Status filter</span><select id="statusFilter"><option value="">All evidence states</option><option value="PARITY_ALERT">Spread alerts</option><option value="ALIGNED">Aligned</option><option value="WATCH">Watch</option><option value="UNIT_UNVERIFIED">Review units</option><option value="STALE">Stale</option><option value="INSUFFICIENT_DATA">Insufficient data</option></select></label>
-          </form><div id="assetTable" class="table-scroll"></div><div class="table-footer"><span id="listNote">Prices in USD · source timestamps shown per asset</span><button class="button small" id="loadMoreBtn" hidden>Load next page</button></div>
-        </div><aside class="research-aside"><div class="panel insight-card"><span class="eyebrow">RESEARCH NOTE / 001</span><div class="unit-visual" aria-hidden="true"><span>1 oz</span><i>≠</i><span>1 g</span></div><h2>A difference in units<br>is not a price alert.</h2><p>Gold tokens can represent different quantities. Parity shows reviewed comparisons and tells you which wrappers it cannot yet compare.</p><button class="text-button" data-action="gold">See the evidence <span>→</span></button></div><div class="panel compact-panel"><h3>Your research loop</h3><ol class="research-steps"><li><b>01</b><span>Find an asset<small>Start with its CMC identity.</small></span></li><li><b>02</b><span>Inspect the differences<small>Units, issuers, prices, timestamps.</small></span></li><li><b>03</b><span>Keep the evidence<small>Export an exact research snapshot.</small></span></li></ol></div><div class="panel compact-panel research-leads" id="researchLeads"></div></aside></div>
-      </section>
-      <section id="view-investigate" class="workspace" hidden><div id="assetDetail"></div></section>
-      <section id="view-monitor" class="workspace" hidden><div class="section-heading"><div><div class="eyebrow">YOUR RESEARCH, OVER TIME</div><h1>Monitor</h1><p>Saved assets and changes in observable evidence.</p></div><button class="button" id="checkWatchBtn">Check saved assets ↻</button></div><div id="monitorContent"></div></section>
-      <section id="view-compare" class="workspace" hidden><div class="section-heading"><div><div class="eyebrow">SAME METHOD. SEPARATE IDENTITIES.</div><h1>Compare passports</h1><p>Up to three asset groups. Same fields, explicit timestamps.</p></div></div><div id="compareContent"></div></section>
-      <section id="view-issuers" class="workspace" hidden><div class="section-heading"><div><div class="eyebrow">THE ORGANIZATIONS BEHIND THE WRAPPERS</div><h1>Issuer directory</h1><p>Reported issuer metadata is context, not an assessment of reserves or safety.</p></div></div><div id="issuerContent"></div></section>
-      <section id="view-system" class="workspace" hidden><div class="section-heading"><div><div class="eyebrow">CLEAR LIMITS. VISIBLE PROVENANCE.</div><h1>Data & API usage</h1><p>Account allowance, application budget, stored captures, and service state.</p></div><button class="button" id="quotaBtn">Check allowance</button></div><div id="systemContent"></div></section>
-    </main><footer class="footer"><span>RWA PARITY <span class="footer-dot">·</span> Independent research, powered by CMC data</span><span>Observed differences. Documented limitations.</span></footer>
-  </div>
-  <dialog id="settingsDialog"><form id="settingsForm"><div class="dialog-heading"><h2>Research preferences</h2><button class="icon-button" type="button" data-action="close-settings" aria-label="Close preferences">×</button></div><p>Display preferences never change the origin of your data.</p><div class="form-grid"><label>Theme<select id="themeInput"><option value="dark">Dark</option><option value="light">Light</option><option value="system">System</option></select></label><label>Density<select id="densityInput"><option value="comfortable">Comfortable</option><option value="compact">Compact</option></select></label><label>Default watch threshold (%)<input id="defaultWatch" type="number" min="0.01" max="99.99" step="0.01" required></label><label>Default alert threshold (%)<input id="defaultAlert" type="number" min="0.02" max="100" step="0.01" required></label></div><label class="check-label"><input id="autoInput" type="checkbox"> Refresh the active workspace every 5 minutes</label><p class="fine">Watchlists and rule overrides are saved in this browser and separated by source. Automatic refresh pauses in hidden tabs.</p><p id="settingsError" class="error-text" role="alert"></p><button class="button primary" type="submit">Save preferences</button></form></dialog>
-  <dialog id="helpDialog"><div class="dialog-heading"><h2>Evidence before conclusions</h2><button class="icon-button" data-action="close-help" aria-label="Close explanation">×</button></div><div id="helpContent"></div></dialog>
+
+    <!-- Row 2: Brand, Status Telemetry, Quick Find, Source, Density & Theme Controls -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <a class="brand" href="#explore" data-view="explore">
+          <span class="brand-logo" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>
+          </span>
+          <span class="brand-text">
+            <strong>RWA <span>PARITY</span></strong>
+            <small>COINMARKETCAP INTELLIGENCE TERMINAL · JS + PYTHON 3.13</small>
+          </span>
+        </a>
+        <div class="header-status" id="headerStatusChip" role="status">
+          <span class="pulse-dot" id="sourceDot"></span>
+          <span id="sourceNotice">CONNECTING…</span>
+        </div>
+      </div>
+
+      <div class="topbar-right">
+        <button type="button" class="quick-find-btn" id="quickFindBtn" title="Quick Find (Ctrl+K)">
+          <span style="display:inline-flex;align-items:center;gap:6px">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            Quick Find RWA…
+          </span>
+          <kbd>Ctrl K</kbd>
+        </button>
+
+        <label class="source-select" for="sourceSelect">
+          <span class="sr-only">Data source</span>
+          <select id="sourceSelect">
+            <option value="demo">DEMO · ILLUSTRATIVE</option>
+            <option value="live">LIVE · COINMARKETCAP</option>
+            <option value="replay">REPLAY · RECORDED</option>
+          </select>
+        </label>
+
+        <button type="button" class="top-chip-btn" id="densityToggle" title="Toggle Display Density">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/></svg>
+          <strong id="densityLabel">STD</strong>
+        </button>
+
+        <button type="button" class="top-chip-btn" id="themeToggle" title="Switch Warm Editorial / Night Dark / System Theme">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+          <strong id="themeLabel">WARM</strong>
+        </button>
+
+        <button type="button" class="icon-button" id="refreshBtn" title="Refresh Data" aria-label="Refresh Data">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+        </button>
+        <button type="button" class="icon-button" data-action="settings" title="Preferences &amp; Thresholds" aria-label="Preferences">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Row 3: Primary Horizontal Top Navigation Tabs -->
+    <nav class="nav-tabs" aria-label="Primary">
+      <button type="button" data-view="explore" class="nav-tab active" aria-current="page">RWA Monitor</button>
+      <button type="button" data-view="benchmarks" class="nav-tab">Screener &amp; BTC Matrix</button>
+      <button type="button" data-view="monitor" class="nav-tab">Watchlist &amp; Alerts <span class="tab-count" id="watchCount">0</span></button>
+      <button type="button" data-view="compare" class="nav-tab">Compare <span class="tab-count" id="compareCount">0</span></button>
+      <button type="button" data-view="portfolio" class="nav-tab">Portfolio <span class="tab-count" id="portfolioCount">0</span></button>
+      <button type="button" data-view="issuers" class="nav-tab">Issuers</button>
+      <button type="button" data-view="system" class="nav-tab">Data &amp; API Usage</button>
+      <button type="button" data-action="methodology" class="nav-tab nav-tab-right">Methodology ↗</button>
+    </nav>
+  </header>
+
+  <main id="main" class="terminal-main" tabindex="-1">
+    <div id="errorBanner" class="error-banner" role="alert" hidden></div>
+
+    <!-- PRIMARY WORKSPACE: RWA MONITOR (Top Command Strip + 5 KPIs + 3-Column Terminal Grid) -->
+    <section id="view-explore" class="workspace">
+      <!-- Top Command Strip & 5-Card Executive KPI Ribbon -->
+      <div class="command-ribbon">
+        <form id="searchForm" class="ribbon-filters" toolname="search-rwa-catalog" tooldescription="Filter CoinMarketCap RWA asset groups by name, symbol, asset type, or parity status.">
+          <div class="filter-group">
+            <label for="typeFilter" class="sr-only">Category</label>
+            <select id="typeFilter" name="asset_type" class="select-filter">
+              <option value="">CAT: ALL RWA CLASSES</option>
+              <option value="commodity">COMMODITIES (GOLD/SILVER)</option>
+              <option value="stock">TOKENIZED EQUITIES</option>
+              <option value="etf">ETFs / FUNDS</option>
+              <option value="government_security">US TREASURIES / BONDS</option>
+              <option value="currency">FIAT CURRENCIES</option>
+              <option value="real_estate">REAL ESTATE</option>
+            </select>
+
+            <label class="search-box" for="searchInput">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <span class="sr-only">Filter RWA identifier</span>
+              <input id="searchInput" name="q" type="search" placeholder="Filter RWA symbol, name, or slug…" maxlength="80">
+              <kbd>Ctrl K</kbd>
+            </label>
+
+            <button class="btn small" type="submit">Search</button>
+
+            <div class="status-pills" role="group" aria-label="Quick status filters">
+              <button type="button" class="status-pill active" data-status-pill="">ALL (<span id="pillAllCount">0</span>)</button>
+              <button type="button" class="status-pill red" data-status-pill="PARITY_ALERT">ALERTS (<span id="pillAlertCount">0</span>)</button>
+              <button type="button" class="status-pill amber" data-status-pill="WATCH">WATCH (<span id="pillWatchCount">0</span>)</button>
+              <button type="button" class="status-pill green" data-status-pill="ALIGNED">ALIGNED (<span id="pillAlignedCount">0</span>)</button>
+              <button type="button" class="status-pill" data-status-pill="UNIT_UNVERIFIED">UNITS (<span id="pillUnitCount">0</span>)</button>
+            </div>
+            <label for="statusFilter" class="sr-only">Status Filter</label>
+            <select id="statusFilter" name="status" class="sr-only">
+              <option value="">All</option>
+              <option value="PARITY_ALERT">Spread alerts</option>
+              <option value="ALIGNED">Aligned</option>
+              <option value="WATCH">Watch</option>
+              <option value="UNIT_UNVERIFIED">Review units</option>
+              <option value="STALE">Stale</option>
+              <option value="INSUFFICIENT_DATA">Insufficient data</option>
+            </select>
+          </div>
+
+          <div class="telemetry-strip">
+            <span id="coverageText" class="mono muted">Loading catalog…</span>
+            <span id="pollCountdown" class="badge outline">MANUAL</span>
+            <button type="button" class="btn small" id="allStocksBtn" hidden title="Index all ~4,812 CMC stocks (0-credit /map + ranked quotes)">All 4.8k Stocks</button>
+            <button type="button" class="btn small" id="exportCsvBtn" title="Download loaded universe as CSV">CSV ↓</button>
+            <button type="button" class="btn small" id="copyShareBtn" title="Copy deep link to current asset & view">Share ↗</button>
+            <button type="button" class="btn small primary" id="scanBtn">Scan Catalog ↗</button>
+          </div>
+        </form>
+
+        <!-- Compact Advanced Range Filters + 30s Judge Quick-Audit Presets -->
+        <div class="sub-toolbar">
+          <div class="adv-filters">
+            <label for="capFilter" class="sr-only">Market cap range</label>
+            <select id="capFilter" class="select-mini">
+              <option value="">Cap: All</option>
+              <option value="mega">Mega (≥ $100M)</option>
+              <option value="mid">Mid ($25M–$100M)</option>
+              <option value="gem">Small (&lt; $25M)</option>
+            </select>
+            <label for="perfFilter" class="sr-only">24h performance range</label>
+            <select id="perfFilter" class="select-mini">
+              <option value="">24h Perf: All</option>
+              <option value="up">Gainers (&gt; 0%)</option>
+              <option value="strong_up">Strong (≥ +2%)</option>
+              <option value="down">Losers (&lt; 0%)</option>
+              <option value="strong_down">Drop (≤ -2%)</option>
+            </select>
+            <label for="issuerFilter" class="sr-only">Issuer or multi-wrapper</label>
+            <select id="issuerFilter" class="select-mini">
+              <option value="">Wrappers: All</option>
+              <option value="multi">Multi-Issuer (≥ 2)</option>
+              <option value="tradfi">Has TradFi Venue</option>
+            </select>
+          </div>
+          <div class="preset-strip" aria-label="Curated quick audit presets">
+            <span class="fine muted">Quick Audits:</span>
+            <button type="button" class="preset-btn" data-preset="gold">GOLD Parity</button>
+            <button type="button" class="preset-btn" data-preset="nvda">NVDA vs DEX</button>
+            <button type="button" class="preset-btn" data-preset="qqq">QQQ Issuers</button>
+            <button type="button" class="preset-btn" data-preset="benchmarks">BTC/ETH Matrix ↗</button>
+          </div>
+        </div>
+
+        <!-- 5-Card Executive KPI Strip -->
+        <div class="kpi-grid" id="catalogStats" aria-live="polite"></div>
+
+        <!-- 6-Sector RWA Pulse & Performance Matrix -->
+        <div class="sector-strip" id="sectorMatrix" aria-label="RWA Sector Rotation & Indexing Status"></div>
+      </div>
+
+      <!-- 3-Column Institutional Multi-Pane Workspace (Left 3 cols | Center 5 cols | Right 4 cols) -->
+      <div class="terminal-grid">
+        <!-- LEFT COLUMN: Macro Context + Priority Queue + Top Movers + Research Leads -->
+        <div class="terminal-col col-left">
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">MACRO &amp; REGIME CONTEXT</span>
+                <p class="panel-sub">CMC Global Metrics &amp; Fear/Greed</p>
+              </div>
+              <span class="badge primary" id="macroModeBadge">CMC</span>
+            </div>
+            <div id="macroPanel" class="panel-body"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker"><span class="red-dot"></span> PRIORITY QUEUE</span>
+                <p class="panel-sub">Click any row to open Asset Passport</p>
+              </div>
+              <span class="badge outline" id="queueSortLabel">SORT: CAP</span>
+            </div>
+            <div id="assetList" class="asset-list"></div>
+            <div class="panel-foot">
+              <span id="queueFootNote">Showing 0 groups</span>
+              <button type="button" class="btn small" id="loadMoreBtn" hidden>Load next 250</button>
+            </div>
+          </div>
+
+          <div class="panel" id="moversPanel">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">24H MOVERS &amp; TURNOVER</span>
+                <p class="panel-sub">Top gainers, losers &amp; active flow</p>
+              </div>
+            </div>
+            <div id="moversBody" class="panel-body"></div>
+          </div>
+
+          <div class="panel" id="researchLeadsPanel">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">ISSUER CONCENTRATION (HHI)</span>
+                <p class="panel-sub">≥75% volume coverage groups</p>
+              </div>
+            </div>
+            <div id="researchLeads" class="panel-body"></div>
+          </div>
+        </div>
+
+        <!-- CENTER COLUMN: Finviz-Style RWA Heatmap + Candles/Spread Chart + Universe Matrix Table -->
+        <div class="terminal-col col-center">
+          <div class="panel treemap-panel" id="treemapPanel">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">INTERACTIVE SQUARIFIED RWA HEATMAP</span>
+                <p class="panel-sub" id="treemapSub">AREA: TOKENIZED CAP • COLOR: PARITY &amp; UNIT QUALIFICATION</p>
+              </div>
+              <div class="heatmap-controls">
+                <div class="seg-group" role="group" aria-label="Visualization type">
+                  <button type="button" class="seg-btn active" data-heatview="treemap">Heatmap</button>
+                  <button type="button" class="seg-btn" data-heatview="bubble">Bubble</button>
+                </div>
+                <div class="seg-group" role="group" aria-label="Heatmap color mode">
+                  <button type="button" class="seg-btn active" data-heatmode="perf">24h %</button>
+                  <button type="button" class="seg-btn" data-heatmode="parity">Parity</button>
+                  <button type="button" class="seg-btn" data-heatmode="spread">Spread</button>
+                  <button type="button" class="seg-btn" data-heatmode="liquidity">Liquidity</button>
+                </div>
+                <button type="button" class="seg-btn" id="heatGroupBtn" title="Group tiles by Sector">By Sector</button>
+                <button type="button" class="seg-btn" id="heatFullBtn" title="Toggle Fullscreen Heatmap">Expand ⤢</button>
+              </div>
+            </div>
+            <div class="panel-body">
+              <div id="universeTreemap" class="treemap-box"></div>
+              <div class="treemap-legend" id="treemapLegend">
+                <span class="legend-item"><i class="leg-aligned"></i>Aligned</span>
+                <span class="legend-item"><i class="leg-watch"></i>Watch / Unit Review</span>
+                <span class="legend-item"><i class="leg-alert"></i>Spread Alert</span>
+                <span class="legend-item"><i class="leg-insufficient"></i>Insufficient / Unscanned</span>
+                <span class="legend-right" id="treemapNote">Live RWA universe</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">OHLC CANDLESTICKS &amp; SPREAD TRAJECTORY</span>
+                <p class="panel-sub" id="centerChartSub">Select an asset to plot 14-day OHLC candlesticks &amp; local spread</p>
+              </div>
+              <div class="heatmap-controls">
+                <button type="button" class="btn small" id="openDrawerBtn" hidden>Open Passport ↗</button>
+                <div class="seg-group" role="group" aria-label="Chart series mode">
+                  <button type="button" class="seg-btn active" data-chartmode="candles">Candles</button>
+                  <button type="button" class="seg-btn" data-chartmode="spread">Spread</button>
+                </div>
+                <span class="badge red" id="centerChartRule">ALERT: ≥ 1.00%</span>
+              </div>
+            </div>
+            <div id="centerChartBody" class="panel-body"></div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-head">
+              <div>
+                <span class="panel-kicker">LOADED UNIVERSE TABLE</span>
+                <p class="panel-sub">Sortable RWA catalog · click any asset row to open Asset Passport</p>
+              </div>
+              <span class="badge outline"><span id="assetCount">0</span> SHOWN</span>
+            </div>
+            <div id="assetTable" class="table-scroll"></div>
+            <div class="panel-foot">
+              <span id="listNote">USD quotes · source timestamps tracked per group</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE-OVER ASSET PASSPORT DRAWER (Responsive Selectable Workspace) -->
+    <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+    <aside id="passportDrawer" class="passport-drawer" role="dialog" aria-modal="false" aria-label="Asset Passport Workspace" tabindex="-1" hidden>
+      <div class="drawer-topbar">
+        <span class="panel-kicker">ASSET PASSPORT WORKSPACE</span>
+        <div class="passport-actions">
+          <button type="button" class="btn small" id="closeDrawerBtn">Close (Esc) ×</button>
+        </div>
+      </div>
+      <div id="assetDetail" class="drawer-body"></div>
+    </aside>
+
+    <!-- SECONDARY WORKSPACE: SCREENER, INTELLIGENCE BRIEF & RWA VS BTC/ETH MATRIX -->
+    <section id="view-benchmarks" class="workspace" hidden>
+      <div class="section-bar">
+        <div>
+          <span class="panel-kicker">OPPORTUNITY SCREENER &amp; CRYPTO HEDGE MATRIX</span>
+          <h2>Evidence-Backed Intelligence, 7-Lens Screener &amp; BTC/ETH Correlation</h2>
+          <p class="panel-sub">Date-aligned CMC daily return correlations (`14d / 30d / 90d`), explicit screening criteria, and live evidence citations.</p>
+        </div>
+        <div class="passport-actions">
+          <div class="seg-group" role="group" aria-label="Correlation lookback window">
+            <button type="button" class="seg-btn active" data-benchwin="14">14D</button>
+            <button type="button" class="seg-btn" data-benchwin="30">30D</button>
+            <button type="button" class="seg-btn" data-benchwin="90">90D</button>
+          </div>
+          <button type="button" class="btn small" id="exportScreenerCsvBtn">Screener CSV ↓</button>
+          <button type="button" class="btn small" id="exportCorrCsvBtn">Correlation CSV ↓</button>
+          <button type="button" class="btn small" data-action="print-report">Print ⎙</button>
+          <button type="button" class="btn primary" id="refreshBenchBtn">Refresh Matrix ↻</button>
+        </div>
+      </div>
+      <div id="benchmarksContent"></div>
+    </section>
+
+    <!-- SECONDARY WORKSPACE: WATCHLIST & ALERTS -->
+    <section id="view-monitor" class="workspace" hidden>
+      <div class="section-bar">
+        <div>
+          <span class="panel-kicker">SURVEILLANCE WATCHLIST</span>
+          <h2>Saved Assets, Price/Volume Floors &amp; Cooldown Ledger</h2>
+          <p class="panel-sub">Browser-local rules separated per mode (`Demo`, `Live`, `Replay`) evaluated while this tab is active.</p>
+        </div>
+        <button type="button" class="btn primary" id="checkWatchBtn">Check saved assets ↻</button>
+      </div>
+      <div id="monitorContent"></div>
+    </section>
+
+    <!-- SECONDARY WORKSPACE: DUAL COMPARE (CROSS-ASSET & WRAPPER DISSECTION) -->
+    <section id="view-compare" class="workspace" hidden>
+      <div class="section-bar">
+        <div>
+          <span class="panel-kicker">DUAL COMPARISON WORKSPACE</span>
+          <h2>Underlying 4-Asset Compare &amp; Single-Asset Wrapper Dissection</h2>
+          <p class="panel-sub">Compare up to four distinct RWA groups side by side, or inspect every wrapper token within a single RWA asset.</p>
+        </div>
+        <div class="passport-actions">
+          <button type="button" class="btn small" id="exportCompareCsvBtn">Export Compare CSV ↓</button>
+          <button type="button" class="btn small" data-action="print-report">Print ⎙</button>
+        </div>
+      </div>
+      <div id="compareContent"></div>
+    </section>
+
+    <!-- SECONDARY WORKSPACE: PORTFOLIO EXPOSURE & SCENARIO ANALYZER -->
+    <section id="view-portfolio" class="workspace" hidden>
+      <div class="section-bar">
+        <div>
+          <span class="panel-kicker">PORTFOLIO EXPOSURE ANALYZER</span>
+          <h2>Manual RWA Holdings, Allocation HHI &amp; Shock Stress Scenarios</h2>
+          <p class="panel-sub">Enter manual USD or token quantities locally per source mode. Analytical view only — zero wallet signing or custody.</p>
+        </div>
+        <div class="passport-actions">
+          <button type="button" class="btn small" id="exportPortfolioCsvBtn">Export Portfolio CSV ↓</button>
+          <button type="button" class="btn small" data-action="print-report">Print ⎙</button>
+        </div>
+      </div>
+      <div id="portfolioContent"></div>
+    </section>
+
+    <!-- SECONDARY WORKSPACE: ISSUERS DIRECTORY -->
+    <section id="view-issuers" class="workspace" hidden>
+      <div class="section-bar">
+        <div>
+          <span class="panel-kicker">INSTITUTIONAL ENTITIES</span>
+          <h2>Issuer Directory &amp; Wrapper Mapping</h2>
+          <p class="panel-sub">Click any issuer to inspect provider metadata and reverse-lookup every linked RWA asset.</p>
+        </div>
+      </div>
+      <div id="issuerContent"></div>
+    </section>
+
+    <!-- SECONDARY WORKSPACE: DATA & API USAGE -->
+    <section id="view-system" class="workspace" hidden>
+      <div class="section-bar">
+        <div>
+          <span class="panel-kicker">PROVENANCE &amp; QUOTA</span>
+          <h2>CMC Account Allowance, Captures &amp; Capabilities</h2>
+          <p class="panel-sub">Live `/v1/key/info` credits, application budget ceiling, and retained replay captures.</p>
+        </div>
+        <button type="button" class="btn primary" id="quotaBtn">Check /v1/key/info ↻</button>
+      </div>
+      <div id="systemContent"></div>
+    </section>
+  </main>
+
+  <footer class="terminal-footer">
+    <span>RWA PARITY v2.4 · POWERED BY COINMARKETCAP PRO API (v5 RWA · v4 DEX · v2 QUOTES/OHLCV · v3 F&amp;G)</span>
+    <span>OBSERVED DATA &amp; CRYPTOGRAPHIC SHA-256 PROOFS · NOT FINANCIAL OR LEGAL ADVICE</span>
+  </footer>
+
+  <!-- PREFERENCES DIALOG -->
+  <dialog id="settingsDialog" closedby="any" aria-labelledby="settingsHeading">
+    <form id="settingsForm">
+      <div class="dialog-heading">
+        <h2 id="settingsHeading">Terminal Preferences &amp; Thresholds</h2>
+        <button class="icon-button" type="button" data-action="close-settings" aria-label="Close preferences">×</button>
+      </div>
+      <p class="panel-sub">Display settings never alter upstream data origin or cryptographic proofs.</p>
+      <div class="form-grid">
+        <label for="themeInput">Theme
+          <select id="themeInput">
+            <option value="light">Warm Editorial (Default)</option>
+            <option value="dark">Night Editorial</option>
+            <option value="system">System Preference</option>
+          </select>
+        </label>
+        <label for="densityInput">Density
+          <select id="densityInput">
+            <option value="comfortable">Standard</option>
+            <option value="compact">Compact</option>
+          </select>
+        </label>
+        <label for="defaultWatch">Default watch threshold (%)
+          <input id="defaultWatch" type="number" min="0.01" max="99.99" step="0.01" required aria-errormessage="settingsError">
+        </label>
+        <label for="defaultAlert">Default alert threshold (%)
+          <input id="defaultAlert" type="number" min="0.02" max="100" step="0.01" required aria-errormessage="settingsError">
+        </label>
+      </div>
+      <label class="check-label" for="autoInput">
+        <input id="autoInput" type="checkbox"> Auto-refresh active Live terminal every 180s (SWR cache · pauses when tab is hidden)
+      </label>
+      <p id="settingsError" class="error-text" role="alert"></p>
+      <button class="btn primary" type="submit">Save preferences</button>
+    </form>
+  </dialog>
+
+  <!-- SHARED METHODOLOGY / ISSUER / CAPTURES DIALOG -->
+  <dialog id="helpDialog" closedby="any" aria-labelledby="helpHeading">
+    <div class="dialog-heading">
+      <h2 id="helpHeading">Evidence Before Conclusions</h2>
+      <button class="icon-button" type="button" data-action="close-help" aria-label="Close dialog">×</button>
+    </div>
+    <div id="helpContent"></div>
+  </dialog>
+
+  <div id="heatmapTip" class="heatmap-tip" role="tooltip" hidden></div>
   <div id="toast" class="toast" role="status" hidden></div>
-</body></html>
+</body>
+</html>

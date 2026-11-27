@@ -1,76 +1,172 @@
-# RWA Parity
+<p align="center">
+  <img src="public/favicon.svg" alt="RWA Parity Logo" width="64" height="64">
+</p>
 
-**One asset. Every difference.** RWA Parity is a research workspace for tokenized real-world assets. It groups wrappers by CoinMarketCap's `rwa_id`, checks which prices can actually be compared, and makes the source response and calculation inspectable. Built for the **Real World Assets** track of [Build with CMC](https://dorahacks.io/hackathon/coinmarketcap-api-202609/).
+<h1 align="center">RWA Parity</h1>
+<p align="center"><strong>Real-World Asset Market Intelligence &amp; Parity Verification</strong></p>
 
-The live Gold example makes the problem tangible. CMC groups tokens quoting about $4,160 per troy ounce alongside tokens quoting about $134 per smaller, unreviewed unit. A naive price spread would be enormous. Parity includes only three issuer-documented one-ounce tokens in its *qualified* spread and shows every excluded wrapper with its reason. CMC grouping alone does not prove equal legal rights or token units.
+<p align="center">
+  <a href="https://dorahacks.io/hackathon/coinmarketcap-api-202611/"><img src="https://img.shields.io/badge/Build%20with%20CMC-Round%202%20(RWA%20Track)-5046E5?style=flat-square" alt="Build with CMC Round 2"></a>
+  <img src="https://img.shields.io/badge/Node.js-%3E%3D20%20Zero--Deps-08783E?style=flat-square" alt="Node.js >= 20">
+  <img src="https://img.shields.io/badge/Python-3.13%20Stdlib-3776AB?style=flat-square" alt="Python 3.13">
+  <img src="https://img.shields.io/badge/SHA--256-Dual--Runtime%20Verified-18181B?style=flat-square" alt="SHA-256 Verified">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-625B50?style=flat-square" alt="MIT License"></a>
+</p>
 
-![Live Gold passport showing the qualified spread and evidence coverage](docs/live-gold.png)
+**RWA Parity** is an institutional market-intelligence and forensic verification terminal for tokenized Real World Assets (RWAs), built for the **Real World Assets** track of **Build with CMC: API Hackathon Round 2** (`#BuildwithCMC`). It runs purely on **Node.js `>= 20`**, **Vanilla ES JavaScript**, **HTML5**, **CSS3**, and **Python 3.13** with zero third-party runtime dependencies or build bundlers.
 
-[View the captured live API trace](docs/live-trace.png) · [See an observation replay](docs/replay-gold.png) · [Read the dated response excerpt](docs/API_EVIDENCE.md)
+---
 
-## Run
+## Why Same-Asset RWA Tokens Are Not Automatically Comparable
 
-Requires Node.js 20 or later; there are no npm runtime dependencies.
+Tokenized wrappers grouped under a single CoinMarketCap `rwa_id` regularly mix incompatible physical denominators, derivative synthetics, and fragmented liquidity venues:
+
+- **Unit & Scale Mixing:** CMC's Gold group (`rwa_id=1`) bundles 1 troy oz spot wrappers (`PAXG`, `XAUt`, `XAUM` ≈ \$3,615–\$3,658) with ~1 gram tokens (`CGO`, `VNXAU` ≈ \$117) and derivatives (`XAU`). Naive `(max - min) / mean` alerts fabricate phantom `>185%` arbitrage signals.
+- **Equity Wrapper Divergence:** SpaceX (`rwa_id=9`) mixes pre-IPO share split units (`PreStocks` vs `Backed` / `Ondo`), while `QQQ` (`rwa_id=118`) carries duplicate ticker symbols across issuers (`Hyperliquid` vs `Robinhood`) alongside unlisted tokens (`crypto_id: 39839`).
+- **Missing Timestamps & Thin DEX Pools:** Group-level `last_updated` timestamps and sub-\$50k DEX pools (`THIN_DEX_LIQUIDITY`) distort execution if treated as uniform spot quotes.
+
+**How RWA Parity Solves It:** RWA Parity separates **verified-unit spreads** (`cross_token_spread_pct` via documented profiles like `GOLD_UNITS`) from **Tier-2 spot-cluster diagnostics** (`unverified_cluster_spread_pct`), excludes derivatives and `>15%` scale outliers, checks real on-chain Uniswap/DEX liquidity, tracks TradFi Market Session (`ET`) without suppressing live crypto quotes, and signs every analytical payload with **canonical V8 SHA-256 receipts** verifiable in both Node.js and Python 3.13.
+
+---
+
+## Screenshots
+
+| Dark Editorial Monitor & `24h %` Heatmap | Warm Parchment Light Mode |
+|---|---|
+| ![RWA Parity Dark Monitor and 24h Heatmap](docs/screenshots/rwa-monitor-dark.png) | ![RWA Parity Light Monitor](docs/screenshots/rwa-monitor-light.png) |
+
+| Bubble Map (Volume × 24h % × Market Cap) | Evidence-Backed Intelligence & BTC/ETH Matrix |
+|---|---|
+| ![RWA Bubble Map](docs/screenshots/bubble-map-dark.png) | ![Screener and BTC/ETH Correlation](docs/screenshots/screener-btc-dark.png) |
+
+| Portfolio Allocation Donut & Stress Scenarios | Slide-Over Asset Passport (Gold Verified Parity) |
+|---|---|
+| ![Portfolio Exposure Analyzer](docs/screenshots/portfolio-light.png) | ![Gold Asset Passport Drawer](docs/screenshots/passport-gold-dark.png) |
+
+---
+
+## Main Features & 7 Workspaces
+
+1. **RWA Monitor (`#view-explore`):**
+   - Sticky live ticker strip (`BTC Dominance`, `Global Cap`, `CMC Fear & Greed`, top RWA prices/deltas), 5 executive KPI cards including an SVG **Market Breadth Gauge** (`positive↑` / `negative↓` / `flat→` / `n/a` denominator breakdown), and 6 clickable **Sector Performance Bars** (`Commodities`, `Equities`, `ETFs / Funds`, `Treasuries`, `Fiat FX`, `Real Estate`).
+   - **Squarified Heatmap & Bubble Map:** Area-weighted treemap defaulting to a 7-step `24h %` diverging scale (`#A51D2D` → `#057A3F`) with `Parity`, `Spread`, `Liquidity`, `By Sector`, fullscreen `Expand ⤢`, official CMC medallion logos, and a dedicated **Unweighted / Unavailable Market Cap** strip (never assigning synthetic areas). Toggle cleanly to the **Bubble Map** (`Trading volume ->` vs `24h performance` vs `Market Cap` area).
+   - **Priority Queue, 24h Movers & Turnover, HHI Leads, 14d OHLC Candlesticks, and Sortable Universe Table:** Supports `All 4.8k Stocks` expansion via `0`-credit `/v5/real-world-assets/map`, 1s live tick flashes, and drilldown into the accessible slide-over **Asset Passport** drawer (`Overview`, `History`, `Evidence Lab`, `API Trace`) with Execution Route calculator and Uniswap v3 pool depth.
+2. **Screener & BTC Matrix (`#view-benchmarks`):** 6 symmetrical **Evidence-Backed Intelligence** cards, cached `14D` / `30D` / `90D` normalized RWA vs BTC/ETH curves, strict date-aligned Pearson **Correlation Matrix**, and **7-Lens Opportunity Screener** (`Qualified Spread`, `Diagnostic Dispersion`, `Momentum 24h`, `Liquidity Leaders`, `Issuer HHI Risk`, `Historical MAD`, `Emerging Liquid`) with CSV export.
+3. **Watchlist & Alerts (`#view-monitor`):** Browser-local rule persistence per mode (`Price ≥`, `Price ≤`, `24h Volume Floor`, `Cooldown min`) with deterministic trigger ledger and acknowledgement.
+4. **Dual Compare (`#view-compare`):** Side-by-side 4-asset comparison with weighted systemic **Basket Issuer HHI**, plus **Same-Asset Wrapper Dissection** across every wrapper token in a single `rwa_id`.
+5. **Portfolio Exposure (`#view-portfolio`):** Local USD/token holdings, **Allocation HHI** (strictly distinct from CMC volume HHI), multi-segment SVG **Allocation Donut**, sector/issuer bars, and 4 deterministic shock stress scenarios.
+6. **Issuers Directory (`#view-issuers`):** Official CMC issuer cards, search & sort filters, token counts, and linked asset modals.
+7. **Data & API Usage (`#view-system`) & Methodology Dialog:** Live `/v1/key/info` allowance, daily ceiling safeguards (`CMC_DAILY_BUDGET`), SWR telemetry per endpoint, retained captures browser, and formula documentation.
+
+---
+
+## Architecture
+
+```mermaid
+flowchart LR
+  UI["Browser SPA (HTML5 + CSS3 + Vanilla JS + WebMCP)"] -->|/api/*| SRV["server.js (Node.js HTTP + CSP + Worker)"]
+  SRV --> SVC["lib/service.js & lib/analysis.js"]
+  SVC --> GW["lib/cmc.js (IPv4 keepAlive + SWR Cache + Single-Flight)"]
+  GW -->|X-CMC_PRO_API_KEY server-side| CMC["CoinMarketCap Pro API (v5 RWA, v4 DEX, v2 Crypto, v3 F&G, v1 Metrics/Key)"]
+  SVC --> EV["lib/evidence.js (Rolling MAD + SHA-256 Receipts)"]
+  SVC --> ST["lib/store.js (Bounded Captures -> data/parity-v2.json)"]
+  EV <-->|POST /api/python-verify| PY["python/ (Python 3.13 CLI Auditor, MCP Server, Antigravity Agent)"]
+```
+
+---
+
+## CoinMarketCap Endpoints Used Explicitly
+
+| Endpoint | Observed Plan Behavior | Use in RWA Parity |
+|---|---|---|
+| `GET /v5/real-world-assets/assets/list` | HTTP `200` (`1` credit) | Ranked RWA catalog (`tokenized_market_cap`, `250/page`) |
+| `GET /v5/real-world-assets/quotes/latest` | HTTP `200` (`1` credit) | Single & batched `100`-ID wrapper quotes; atomic replay capture |
+| `GET /v5/real-world-assets/info` | HTTP `200` (`1` credit) | Underlying asset metadata, `rwa_rank`, `cik`, `primary_exchange`, `tradfi_markets` |
+| `GET /v5/real-world-assets/map` | HTTP `200` (`0` credits) | Search index & `All 4.8k Stocks` pagination (`4,686` equities observed) |
+| `GET /v5/real-world-assets/issuers/list` | HTTP `200` (`1` credit) | Institutional issuer directory & official issuer logos |
+| `GET /v5/real-world-assets/issuers` | HTTP `200` (`1` credit) | Single-issuer detail modal |
+| `GET /v5/real-world-assets/market-pairs/list` | HTTP `403` on Startup (`0` credits) | Optional venue check; degrades gracefully with Growth+ notice |
+| `GET /v5/real-world-assets/quotes/historical` | HTTP `403` on Startup (`0` credits) | Probed once; triggers `/v2/cryptocurrency/ohlcv/historical` fallback |
+| `GET /v2/cryptocurrency/info` | HTTP `200` (`1` credit) | `64x64` PNG logos (`skip_invalid=true`), contract addresses & whitepapers |
+| `GET /v2/cryptocurrency/quotes/latest` | HTTP `200` (`1` credit) | Batched `1h`/`24h`/`7d` changes & `num_market_pairs` |
+| `GET /v2/cryptocurrency/ohlcv/historical` | HTTP `200` (`1` credit) | 14d OHLC candlesticks & shared 90d BTC/ETH correlation matrix |
+| `GET /v4/dex/spot-pairs/latest` | HTTP `200` (`1` credit) | On-chain DEX pool liquidity & `THIN_DEX_LIQUIDITY` gate |
+| `GET /v1/global-metrics/quotes/latest` | HTTP `200` (`1` credit) | Macro BTC dominance, global cap & 24h volume |
+| `GET /v3/fear-and-greed/latest` | HTTP `200` (`1` credit) | Live sentiment regime gauge in ticker & Macro panel |
+| `GET /v1/key/info` | HTTP `200` (`0` credits) | Monthly credit limits & remaining allowance checks |
+
+For captured JSON responses, timestamps, and SHA-256 traces, see [docs/API_EVIDENCE.md](docs/API_EVIDENCE.md) and [docs/CMC_API_FEEDBACK.md](docs/CMC_API_FEEDBACK.md).
+
+---
+
+## Setup & Deployment (Local, Vercel & Render)
+
+Requires **Node.js `>= 20`** and optionally **Python `3.13+`** (standard library only — nothing to `npm install` or `pip install`).
 
 ```powershell
+git clone <your-repo-url>
+cd CoinMarketCapTool
 Copy-Item .env.example .env
-# Put your own CMC_API_KEY in .env for live data. Without it, Demo still runs.
+# Edit .env and set CMC_API_KEY=<your-coinmarketcap-api-key> (optional; Demo mode works without a key)
 npm start
 ```
 
-Open `http://127.0.0.1:3000`. The key stays server-side. Demo is explicitly illustrative; Live uses the configured key; Replay uses retained real quote captures at their capture time. The source selector never silently falls back to fabricated data. Run `npm run check` for syntax checks and contract tests. `npm run audit-history` reports duplicate legacy observations without changing them.
+Open `http://127.0.0.1:3000`.
 
-`CMC_DAILY_BUDGET` defaults to **250 provider credits per UTC day for this app**. The gateway also reads `/v1/key/info` and treats the smaller of the account allowance and subkey cap as the effective allowance. A captured check on 30 September showed a 450,000 monthly account allowance and a 10,000 monthly cap for this key; these are account-specific observations, not defaults or a promise of future access. Catalog results cache for one hour, quotes for three minutes, and concurrent identical requests share one upstream call. The 15-minute server worker samples the top 50 catalog assets while the process runs. Set `DISABLE_WORKER=1` for local testing; use a persistent `DATA_DIR` for durable monitoring in a deployment.
+- **Deploy to Vercel (Serverless):** Ready out of the box via [vercel.json](vercel.json) and [api/index.js](api/index.js) (automatically uses writable `/tmp/rwa-parity-data`). See [docs/VERCEL_DEPLOY.md](docs/VERCEL_DEPLOY.md) for exact environment variables and step-by-step instructions.
+- **Deploy to Render (Persistent Worker):** Ready via [render.yaml](render.yaml) (`node server.js`, health check `/api/status`, optional mounted `DATA_DIR`).
 
-## Product workflow
+### Environment Variables (`.env.example`)
 
-1. **Explore:** Browse a paginated CMC catalog, filter, search, and scan loaded assets. Research leads rank observed issuer-volume concentration only where wrapper volume coverage is sufficient. Rows with missing provider identity are marked unavailable for investigation.
-2. **Investigate:** Read wrapper prices, reviewed units, timestamp scope, exclusions, a qualified spread, issuer volume concentration, and five visible evidence gates. Threshold changes recalculate the same captured observation without another API call.
-3. **History and changes:** Read retained v2 quote captures. Replay compares a selected capture with its preceding distinct observation under the same rule. Threshold crossings, evidence loss/restoration, issuer-share movement, and rolling median/MAD anomalies use prior comparable samples. Gaps over one hour do not fabricate crossings.
-4. **Evidence lab:** Evaluate one selected numeric claim against the displayed observation. Export a JSON passport containing the analysis and raw source responses, or a Markdown research brief. Verify the JSON's canonical SHA-256 hashes with `npm run verify-receipt -- path/to/passport.json` or the in-app file picker. Hashes detect changes; they are not CMC signatures.
-5. **Monitor and compare:** Save a browser-local watchlist and up to three comparisons per source mode. Browser notifications, if enabled, require the page to be open and a fresh check to run. This is a research watchlist, not a holdings or P&L portfolio.
-6. **Issuer directory:** Inspect provider-reported issuer records. Venue evidence is optional and explicitly reports when the endpoint is unavailable on the configured plan.
+| Variable | Default | Purpose |
+|---|---|---|
+| `CMC_API_KEY` | *(empty)* | Server-side CoinMarketCap Pro API key (never exposed to clients) |
+| `HOST` | `127.0.0.1` | Bind host (`0.0.0.0` in Render deployment) |
+| `PORT` | `3000` | HTTP port (`10000` in `render.yaml`) |
+| `CMC_DAILY_BUDGET` | `250` (`3000` in `render.yaml`) | Maximum app credits permitted per UTC day before gating |
+| `DATA_DIR` | `./data` | Persistent storage path for `parity-v2.json` captures |
+| `DISABLE_WORKER` | `0` (`1` on Render preview) | Disables 15-minute background capture worker when `1` |
 
-Live qualified unit review currently covers PAXG, XAUt, and XAUM in the Gold group. Other live groups can still be investigated for identity, issuer composition, timestamp coverage, and raw prices, but their unit-unverified prices do not generate qualified parity alerts. This limitation is deliberate and visible throughout the app.
+---
 
-## Calculations and data contract
+## Demo, Live, and Replay Modes
 
-`spread % = (maximum − minimum) / mean × 100`, applied to fresh, positive USD prices normalized to a reviewed common unit. Two eligible wrappers are required; an individual or asset timestamp older than 15 minutes fails, and eligible quote timestamps more than five minutes apart fail as a group. Asset-level timestamps are marked as such. Default bands are Watch at `≥0.5%` and Spread alert at `≥1%`. Null means unknown, never zero. The displayed CMC tokenized aggregate is a separate field, not an independent underlying market benchmark. Issuer HHI uses reported wrapper volume shares; missing volumes leave concentration unknown.
+- **Demo Mode (`mode=demo`):** 20 deterministic illustrative fixtures across all 6 RWA sectors (`lib/demo-data.js`) with zero external requests — clearly tagged `DEMO · ILLUSTRATIVE FIXTURES (NOT LIVE)`.
+- **Live Mode (`mode=live`):** Real-time data over IPv4 TLS (`lib/cmc.js`) protected by SWR caches (`3m/10m` quotes, `5m/15m` macro, `10m/30m` DEX, `1h/6h` list, `24h/48h` `/info` & `/map`), negative `403`/`404` caching, single-flight coalescing, and strict errors (live failures never silently fall back to Demo data).
+- **Replay Mode (`mode=replay`):** Deterministic audit of retained real CoinMarketCap captures from `data/parity-v2.json` at their exact historical timestamps — operational even after Startup hackathon key expiration.
 
-The completeness score counts five displayed field gates and is not a safety, credit, custody, liquidity, or investment score. The tool cannot attest to reserves, redemption rights, legal equivalence, or executable arbitrage. Raw price dispersion can mix units and is shown only as a diagnostic.
+---
 
-## CMC endpoints
+## Verification & Testing Commands
 
-The server contains these explicitly wired requests. Availability varies with the key's plan; an endpoint listed here is not represented as a successful call unless evidenced below.
+```powershell
+# Syntax checks + 33 Node.js unit, transport & API integration tests
+npm run check
 
-| Endpoint | Actual use |
-|---|---|
-| `/v5/real-world-assets/assets/list` | Paginated catalog |
-| `/v5/real-world-assets/quotes/latest` | Single and batched wrapper quotes; source captures |
-| `/v5/real-world-assets/info` | Asset details on investigation |
-| `/v5/real-world-assets/map` | Name/symbol identity search |
-| `/v5/real-world-assets/issuers/list` | Issuer directory |
-| `/v5/real-world-assets/issuers` | One issuer's metadata |
-| `/v5/real-world-assets/market-pairs/list` | Optional on-demand venue coverage |
-| `/v1/key/info` | Actual account and key allowances |
+# Release hygiene & secret scan across staged files
+npm run release-check
 
-See [a real, redacted API response](docs/API_EVIDENCE.md) and the [official RWA reference](https://coinmarketcap.com/api/documentation/pro-api-reference/real-world-assets). The Live API Trace includes actual parameters, response time, HTTP status, provider status, raw-response hash, and excerpt. No real key or private raw capture is included in the repository-ready files.
+# Probe live CMC endpoints over IPv4 (redacts credentials)
+npm run probe-cmc
 
-## Architecture and deployment
+# Independent Python 3.13 verification suite (5 tests), capture audit & MCP stdio server
+python -m unittest discover -s python -p "test_*.py" -v
+python python/cmc_research_cli.py verify-receipt data/receipt-check.json
+python python/cmc_research_cli.py audit-store --limit 10
+python python/mcp_server.py
+```
 
-`server.js` serves a static, dependency-free frontend and a same-origin API. `lib/cmc.js` manages provider calls and credit limits; `lib/service.js` handles identity and workflows; `lib/analysis.js` calculates qualified results; `lib/evidence.js` handles events, claims, and receipts; `lib/store.js` atomically retains bounded quote captures. The v1 `data/snapshots.json` remains untouched and is excluded from v2 history because its comparison rules were different. Storage is local; `DATA_DIR` must be placed on a persistent volume in production. A sleeping free web host cannot run continuous monitoring or provide durable captures.
+---
 
-The current `render.yaml` defines a **free web preview only**. It does not make the monitoring claim durable. See [deployment and submission steps](docs/RELEASE.md) before using a public link. Run the service behind HTTPS and configure the key as a secret environment variable on the host. `GET /api/status` is liveness/status; `GET /api/ready` reports whether live quotes have succeeded in this process.
+## Data & Analytical Limitations
 
-## API feedback from implementation
+- **Denominator Verification Required:** Only verified unit profiles (`GOLD_UNITS`: `PAXG`, `XAUt`, `XAUM`) emit `cross_token_spread_pct`; unverified groups expose diagnostic `unverified_cluster_spread_pct` only and are not actionable arbitrage alerts.
+- **CMC Sector Distribution:** Live `/v5/real-world-assets/assets/list` indexes `commodity`, `stock`, and `etf` directly while returning `0` direct groups for `government_security`, `currency`, and `real_estate` (Treasury ETFs like `TLT` appear under `etf`).
+- **Startup Tier Boundaries & Market Hours:** `/v5/real-world-assets/quotes/historical` and `/market-pairs/list` return `403` on Startup keys; `session_context` flags NYSE/NASDAQ closing hours (`America/New_York`) for analyst context without suppressing live quotes.
+- **Read-Only Scope:** Browser-local Watchlist alerts run only while the tab stays open; Portfolio & Execution tools provide analytical metrics only with zero wallet signing or custody.
 
-- The first live catalog page contained a record without `rwa_id`; the app marks it as missing identity and excludes it from scanning instead of guessing.
-- Asset-level `last_updated` is supplied for the group, while individual wrapper timestamps were absent in the observed Gold response. That limits the precision of freshness conclusions.
-- Tokenized prices inside one `rwa_id` can reflect different quantities. A provider field for each token's denominator or unit would enable broader safe comparison.
-- The RWA endpoint family did not supply a dedicated historical quote route in this integration, so this app records observations itself. Continuous history requires durable storage and an awake worker.
-- Optional venue coverage has its own availability state because plan restrictions and missing routes must not become simulated data.
+---
 
-These are observations from this build, with scope noted. They are not claims about every CMC plan or every asset.
+## License
 
-The [recovery plan](docs/RECOVERY_PLAN.md) and [implementation backlog](docs/IMPLEMENTATION_BACKLOG.md) record the audit and further engineering work. The [release checklist](docs/RELEASE.md) states what has and has not been published or submitted.
-The [unit review guide](docs/UNIT_REVIEW.md) lists the exact evidence needed to add more qualified live assets without guessing token ratios.
+Licensed under the [MIT License](LICENSE).

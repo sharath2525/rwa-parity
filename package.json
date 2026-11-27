@@ -1,8 +1,9 @@
 {
   "name": "rwa-parity",
-  "version": "2.0.0",
+  "version": "2.4.0",
   "private": true,
-  "description": "RWA Parity — CMC-linked Parity Passports for tokenized asset divergence, issuer concentration, and evidence.",
+  "description": "RWA Parity — Cross-chain, DEX-depth, and SHA-256 verifiable market research for tokenized Real World Assets powered by CoinMarketCap Pro API.",
+  "license": "MIT",
   "type": "commonjs",
   "scripts": {
     "start": "node server.js",
@@ -11,6 +12,7 @@
     "verify-receipt": "node scripts/verify-receipt.js",
     "audit-history": "node scripts/audit-history.js",
     "release-check": "node scripts/release-check.js",
+    "probe-cmc": "node scripts/probe-cmc.js",
     "check": "node --check server.js && node --check public/app.js && node --test test/*.test.js"
   },
   "engines": {

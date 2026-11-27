@@ -1,19 +1,44 @@
+# Dependencies & OS / Editor files
 node_modules/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Python bytecode & virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Secrets & local runtime data
 .env*
 !.env.example
-.recovery-backups/
-.archive/
-public_checkpoint*/
-*.log
-*.bak
-.runtime/
 data/*
 !data/.gitkeep
-.DS_Store
+*.log
+*.bak
+
+# Local workspace agent configs, reference exports & dev backups
 .agents/
 skills-lock.json
-docs.md
+AGENTS.md
+CLAUDE.md
+.recovery-backups/
+.archive/
+.runtime/
+public_checkpoint*/
 public/update_tailwind.js
+ArchitectureImprovement Plan.html
+ArchitectureImprovement Plan_files/
+docs.md
+
+# Internal planning, audit reports & superseded captures
+docs/PHASE_*.md
+docs/FINAL_RELEASE_REPORT.md
 docs/RWA_PARITY_COMPLETE_GUIDE.md
 docs/api-map.md
 docs/submission-playbook.md
+docs/screenshots/baseline-*.png
+docs/screenshots/phase*.png
+docs/screenshots/polish-*.png
