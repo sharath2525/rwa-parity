@@ -363,6 +363,16 @@ function createApp(options = {}) {
   return { server, service, gateway, store, startWorker, collect, close };
 }
 
+let vercelHandler;
+function defaultHandler(req, res) {
+  if (!vercelHandler) {
+    process.env.DISABLE_WORKER = '1';
+    const app = createApp();
+    vercelHandler = (request, response) => app.server.emit('request', request, response);
+  }
+  return vercelHandler(req, res);
+}
+
 if (require.main === module) {
   const app = createApp();
   const port = Number(process.env.PORT || 3000);
@@ -376,4 +386,5 @@ if (require.main === module) {
   }
 }
 
-module.exports = { createApp };
+defaultHandler.createApp = createApp;
+module.exports = defaultHandler;

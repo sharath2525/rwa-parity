@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>RWA Parity Video Thumbnail (1280x720)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 1280px;
+      height: 720px;
+      background: radial-gradient(circle at 80% 20%, #1e1b4b 0%, #09090b 60%, #030712 100%);
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: #FFFFFF;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 60px 70px;
+    }
+    .badge-bar {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+    .badge {
+      background: rgba(99, 102, 241, 0.18);
+      border: 1.5px solid #6366F1;
+      color: #A5B4FC;
+      padding: 8px 18px;
+      border-radius: 9999px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .badge.cmc {
+      background: rgba(34, 197, 94, 0.15);
+      border-color: #22C55E;
+      color: #4ADE80;
+    }
+    .hero {
+      max-width: 780px;
+    }
+    h1 {
+      font-size: 64px;
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin-bottom: 20px;
+    }
+    h1 span.gradient {
+      background: linear-gradient(135deg, #60A5FA 0%, #A78BFA 50%, #F472B6 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    p.subhead {
+      font-size: 24px;
+      color: #94A3B8;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+    .metrics-row {
+      display: flex;
+      gap: 24px;
+    }
+    .metric-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(12px);
+      padding: 16px 26px;
+      border-radius: 18px;
+    }
+    .metric-pill .val {
+      font-size: 28px;
+      font-weight: 800;
+      color: #F8FAFC;
+    }
+    .metric-pill .lbl {
+      font-size: 13px;
+      color: #64748B;
+      text-transform: uppercase;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin-top: 4px;
+    }
+    .graphic-right {
+      position: absolute;
+      right: 60px;
+      top: 100px;
+      width: 440px;
+      height: 520px;
+      background: #141417;
+      border: 2px solid #27272A;
+      border-radius: 28px;
+      box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.8), 0 0 40px rgba(99, 102, 241, 0.25);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .tile-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      grid-template-rows: 150px 150px;
+      gap: 12px;
+      height: 312px;
+    }
+    .tile {
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #FFFFFF;
+      font-weight: 800;
+    }
+    .tile.g1 { background: #08783E; }
+    .tile.r1 { background: #C62838; }
+    .tile.g2 { background: #16A34A; }
+    .tile.r2 { background: #DC2626; }
+    .ticker-name { font-size: 22px; }
+    .ticker-pct { font-size: 26px; }
+    .foot-status {
+      margin-top: auto;
+      background: #18181B;
+      border-radius: 14px;
+      padding: 12px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: #A1A1AA;
+    }
+    .foot-status strong { color: #22C55E; }
+  </style>
+</head>
+<body>
+  <div class="badge-bar">
+    <div class="badge">CoinMarketCap API Hackathon R2</div>
+    <div class="badge cmc">CMC Verified Live</div>
+  </div>
+
+  <div class="hero">
+    <h1>Real-World Asset <br><span class="gradient">Parity & Arbitrage Engine</span></h1>
+    <p class="subhead">Interactive Heatmap, Cross-Token Parity Spreads, Dual Node+Python Verification & SHA-256 Receipts.</p>
+  </div>
+
+  <div class="metrics-row">
+    <div class="metric-pill">
+      <div class="val" style="color:#4ADE80;">0.1256%</div>
+      <div class="lbl">Gold Parity Spread</div>
+    </div>
+    <div class="metric-pill">
+      <div class="val">6 Sectors</div>
+      <div class="lbl">Commodities to Equities</div>
+    </div>
+    <div class="metric-pill">
+      <div class="val" style="color:#60A5FA;">3,000 / day</div>
+      <div class="lbl">Zero-Overrun Credit Guard</div>
+    </div>
+  </div>
+
+  <div class="graphic-right">
+    <div style="font-size: 14px; font-weight: 700; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.05em;">Interactive RWA Treemap</div>
+    <div class="tile-grid">
+      <div class="tile g1">
+        <span class="ticker-name">GOLD (PAXG)</span>
+        <span class="ticker-pct">+3.21%</span>
+      </div>
+      <div class="tile r1">
+        <span class="ticker-name">NVDA</span>
+        <span class="ticker-pct">-2.32%</span>
+      </div>
+      <div class="tile g2">
+        <span class="ticker-name">MSFT</span>
+        <span class="ticker-pct">+5.81%</span>
+      </div>
+      <div class="tile r2">
+        <span class="ticker-name">TSLA</span>
+        <span class="ticker-pct">-5.40%</span>
+      </div>
+    </div>
+    <div class="foot-status">
+      <span>Unit Discipline: <strong>STRICT</strong></span>
+      <span>Receipt: <strong>SHA-256 MATCH</strong></span>
+    </div>
+  </div>
+</body>
+</html>
