@@ -131,8 +131,18 @@ function createApp(options = {}) {
 
   const server = http.createServer(async (req, res) => {
     try {
-      const url = new URL(req.url, 'http://localhost');
-      const route = url.pathname;
+      const originalPath = req.headers['x-matched-path'] || req.headers['x-invoke-path'] || req.headers['x-now-route-matches'];
+      const rawUrl = originalPath && originalPath.startsWith('/api/') ? originalPath : req.url;
+      const url = new URL(rawUrl, 'http://localhost');
+      let route = url.pathname;
+      if (route === '/api/index.js' || route === '/api') {
+        const sub = url.searchParams.get('path');
+        if (sub) {
+          route = '/api/' + sub.replace(/^\/+/, '');
+        } else if (originalPath && originalPath.startsWith('/api/')) {
+          route = originalPath.split('?')[0];
+        }
+      }
       const q = Object.fromEntries(url.searchParams);
 
       if (req.url.length > 6000) {
@@ -145,7 +155,7 @@ function createApp(options = {}) {
           throw new ApiError('Cross-origin requests are not permitted.', 403);
         }
 
-        const ip = req.socket.remoteAddress;
+        const ip = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.socket?.remoteAddress || '127.0.0.1';
         const now = Date.now();
         let bucket = rate.get(ip);
         if (!bucket || now - bucket.at > 60000) {
